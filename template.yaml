@@ -1,0 +1,95 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+
+Globals:
+  Function:
+    Runtime: python3.10
+    Timeout: 30
+
+Resources:
+
+# ---------------- S3 ----------------
+  ImagesBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: instagram-images
+
+# ---------------- DynamoDB ----------------
+  ImagesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: images
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: image_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: image_id
+          KeyType: HASH
+
+# ---------------- Lambda Layer ----------------
+  CommonLayer:
+    Type: AWS::Serverless::LayerVersion
+    Properties:
+      LayerName: common-layer
+      ContentUri: layers/python/
+      CompatibleRuntimes:
+        - python3.10
+
+# ---------------- Upload ----------------
+  UploadFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: handlers/upload/
+      Handler: handler.lambda_handler
+      Layers:
+        - !Ref CommonLayer
+
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            Path: /images
+            Method: post
+
+# ---------------- List ----------------
+  ListFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: handlers/list_images/
+      Handler: handler.lambda_handler
+
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            Path: /images
+            Method: get
+
+# ---------------- Get ----------------
+  GetFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: handlers/get_image/
+      Handler: handler.lambda_handler
+
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            Path: /images/{id}
+            Method: get
+
+# ---------------- Delete ----------------
+  DeleteFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: handlers/delete_image/
+      Handler: handler.lambda_handler
+
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            Path: /images/{id}
+            Method: delete

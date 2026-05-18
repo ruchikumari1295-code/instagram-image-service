@@ -1,0 +1,159 @@
+openapi: 3.0.0
+
+info:
+  title: Instagram Image Service API
+  description: |
+    Scalable image management service using:
+      - AWS Lambda
+      - API Gateway
+      - S3
+      - DynamoDB
+      - LocalStack
+
+  version: 1.0.0
+
+servers:
+  - url: http://127.0.0.1:3000
+
+tags:
+  - name: Images
+    description: Image Management APIs
+
+paths:
+
+  /set_images:
+
+    post:
+
+      tags:
+        - Images
+
+      summary: Upload Image
+
+      description: Upload image with metadata
+
+      requestBody:
+
+        required: true
+
+        content:
+
+          application/json:
+
+            schema:
+
+              type: object
+
+              required:
+                - image
+                - user_id
+                - tags
+
+              properties:
+
+                image:
+                  type: string
+                  example: base64-image-data
+
+                user_id:
+                  type: string
+                  example: user123
+
+                tags:
+                  type: array
+
+                  items:
+                    type: string
+
+                  example:
+                    - nature
+                    - travel
+
+      responses:
+
+        '200':
+          description: Image uploaded successfully
+
+  /get_images:
+
+    get:
+
+      tags:
+        - Images
+
+      summary: List Images
+
+      description: List all uploaded images
+
+      parameters:
+
+        - name: user_id
+          in: query
+          schema:
+            type: string
+
+        - name: tag
+          in: query
+          schema:
+            type: string
+
+      responses:
+
+        '200':
+          description: Success
+
+  /get_image/{id}:
+
+    get:
+
+      tags:
+        - Images
+
+      summary: Get Image
+
+      description: Download image by ID
+
+      parameters:
+
+        - name: id
+          in: path
+          required: true
+
+          schema:
+            type: string
+
+      responses:
+
+        '200':
+          description: Image fetched successfully
+
+        '404':
+          description: Image not found
+
+  /delete_image/{id}:
+
+    delete:
+
+      tags:
+        - Images
+
+      summary: Delete Image
+
+      description: Delete image and metadata
+
+      parameters:
+
+        - name: id
+          in: path
+          required: true
+
+          schema:
+            type: string
+
+      responses:
+
+        '200':
+          description: Deleted successfully
+
+        '404':
+          description: Image not found
